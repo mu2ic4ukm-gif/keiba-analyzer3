@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>競馬予想Analyzer</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Bebas+Neue&display=swap');
+:root{
+  --bg:#07070d;--s1:#0f0f18;--s2:#171724;--bd:#252538;
+  --acc:#d4a843;--red:#c94f4f;--blue:#4a8fd4;
+  --txt:#dddde8;--sub:#666688;
+  --hon:#d4a843;--tai:#4a8fd4;--tan:#c94f4f;--del:#44445a;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--txt);font-family:"Noto Sans JP",sans-serif;min-height:100vh;}
+.wrap{max-width:960px;margin:0 auto;padding:20px 14px;}
+.hd{padding:22px 0 16px;border-bottom:1px solid var(--bd);margin-bottom:22px;text-align:center;}
+.hd h1{font-family:"Bebas Neue",sans-serif;font-size:32px;letter-spacing:5px;color:var(--acc);}
+.hd p{font-size:11px;color:var(--sub);letter-spacing:2px;margin-top:4px;}
+.input-area{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+@media(max-width:640px){.input-area{grid-template-columns:1fr;}}
+.paste-block{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:14px;}
+.paste-label{font-size:10px;letter-spacing:3px;color:var(--acc);text-transform:uppercase;margin-bottom:6px;display:block;}
+.paste-sub{font-size:10px;color:#44445a;margin-bottom:8px;line-height:1.6;display:block;}
+textarea{width:100%;height:220px;background:var(--s2);border:1px solid var(--bd);border-radius:5px;color:var(--txt);font-family:"Noto Sans JP",sans-serif;font-size:11px;padding:10px;resize:vertical;outline:none;line-height:1.7;transition:border-color .2s;}
+textarea:focus{border-color:var(--acc);}
+textarea::placeholder{color:#2a2a40;}
+.run-btn{display:block;width:100%;padding:15px;background:var(--acc);border:none;border-radius:7px;font-family:"Bebas Neue",sans-serif;font-size:20px;letter-spacing:4px;color:#000;cursor:pointer;transition:all .2s;margin-bottom:10px;}
+.run-btn:hover{background:#e8c060;transform:translateY(-1px);}
+.clear-btn{display:block;width:100%;padding:9px;margin-bottom:20px;background:none;border:1px solid var(--bd);border-radius:6px;color:var(--sub);font-size:12px;cursor:pointer;transition:all .2s;font-family:"Noto Sans JP",sans-serif;}
+.clear-btn:hover{border-color:var(--red);color:var(--red);}
+.result{display:none;}.result.show{display:block;}
+.sec{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:18px;margin-bottom:14px;animation:fu .4s ease both;}
+.sec-t{font-family:"Bebas Neue",sans-serif;font-size:14px;letter-spacing:3px;color:var(--acc);border-bottom:1px solid var(--bd);padding-bottom:8px;margin-bottom:14px;}
+.pred-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px;}
+.pred-card{background:var(--s2);border:1px solid var(--bd);border-radius:7px;padding:12px 14px;display:flex;align-items:center;gap:10px;position:relative;overflow:hidden;}
+.pred-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;}
+.c-hon::before{background:var(--hon);}.c-tai::before{background:var(--tai);}
+.c-tan::before{background:var(--tan);}.c-del::before{background:var(--del);}
+.pm{font-family:"Bebas Neue",sans-serif;font-size:28px;min-width:28px;text-align:center;}
+.wc{width:27px;height:27px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:"Bebas Neue",sans-serif;font-size:13px;flex-shrink:0;}
+.pi{flex:1;min-width:0;}.pn{font-weight:700;font-size:13px;}
+.pt{font-size:10px;color:var(--sub);margin-top:2px;line-height:1.5;}
+.ps{font-family:"Bebas Neue",sans-serif;font-size:25px;color:var(--acc);line-height:1;text-align:right;}
+.ps small{font-size:10px;color:var(--sub);font-family:"Noto Sans JP",sans-serif;display:block;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{background:var(--s2);color:var(--sub);padding:7px 8px;font-size:10px;letter-spacing:1px;border-bottom:1px solid var(--bd);}
+td{padding:8px 8px;border-bottom:1px solid var(--bd);vertical-align:middle;}
+tr:hover td{background:var(--s2);}
+.tc{text-align:center;}.tl{text-align:left;}
+.bar-w{height:4px;background:var(--bd);border-radius:2px;margin-top:3px;overflow:hidden;}
+.bar-f{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--acc),var(--red));}
+.tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px;}
+.tag{font-size:10px;background:var(--s2);border:1px solid var(--bd);border-radius:2px;padding:1px 5px;color:var(--sub);}
+.tan-v{font-family:"Bebas Neue",sans-serif;font-size:16px;color:var(--acc);}
+.fuku-v{font-size:11px;color:var(--sub);}
+.w1{background:#fff;color:#000;}.w2{background:#222;color:#fff;}
+.w3{background:#c0392b;color:#fff;}.w4{background:#2471a3;color:#fff;}
+.w5{background:#d4ac0d;color:#000;}.w6{background:#1e8449;color:#fff;}
+.w7{background:#d35400;color:#fff;}.w8{background:#c0185a;color:#fff;}
+.err{background:#2a1010;border:1px solid #5a2020;border-radius:6px;padding:14px;color:#e08080;font-size:13px;margin-bottom:14px;}
+.parse-log{background:var(--s2);border:1px solid var(--bd);border-radius:5px;padding:10px;font-size:11px;color:var(--sub);max-height:200px;overflow-y:auto;line-height:1.9;}
+.ana-card{background:linear-gradient(135deg,#1a1208,#0f1a0f);border:1px solid #6a5a20;border-radius:10px;padding:18px 20px;display:flex;align-items:center;gap:14px;position:relative;overflow:hidden;}
+.ana-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--acc),var(--green));}
+.ana-label{font-size:10px;letter-spacing:3px;color:var(--acc);text-transform:uppercase;margin-bottom:6px;}
+.ana-mark{font-family:"Bebas Neue",sans-serif;font-size:32px;color:var(--green);min-width:36px;text-align:center;}
+.ana-name{font-weight:700;font-size:15px;}
+.ana-reason{font-size:11px;color:var(--sub);margin-top:3px;line-height:1.6;}
+.ana-score{text-align:right;}
+.ana-score .gap{font-family:"Bebas Neue",sans-serif;font-size:28px;color:var(--green);line-height:1;}
+.ana-score small{font-size:10px;color:var(--sub);font-family:"Noto Sans JP",sans-serif;display:block;}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hd">
+  <h1>競馬予想Analyzer</h1>
+  <p>PASTE &amp; ANALYZE — データを貼り付けるだけで集計</p>
+</div>
+<div class="input-area">
+  <div class="paste-block">
+    <span class="paste-label">① 出走馬データ</span>
+    <span class="paste-sub">出走馬の詳細データをそのまま貼り付け<br>（馬番縦並び＋各馬の詳細行形式）</span>
+    <textarea id="oddsText" placeholder="ここに貼り付け"></textarea>
+  </div>
+  <div class="paste-block">
+    <span class="paste-label">② コースデータ</span>
+    <span class="paste-sub">データ上位・有利枠・有利脚質・得意騎手など<br>そのまま貼り付け</span>
+    <textarea id="dataText" placeholder="ここに貼り付け"></textarea>
+  </div>
+</div>
+<button class="run-btn" onclick="analyze()">▶ 集計して予想を出す</button>
+<button class="clear-btn" onclick="clearAll()">✕ クリア</button>
+<div class="result" id="result"></div>
+</div>
+<script>
+// ============================================================
+// ユーティリティ
+// ============================================================
+function buildWakuMap(n){
+  const map={};
+  if(n<=8){for(let i=1;i<=n;i++)map[i]=i;return map;}
+  const extra=n-8,single=8-extra;
+  let h=1;
+  for(let w=1;w<=8;w++){
+    if(w<=single){map[h++]=w;}else{map[h++]=w;map[h++]=w;}
+  }
+  return map;
+}
+
+function normStr(s){
+  if(!s)return "";
+  return s
+    .replace(/[Ａ-Ｚａ-ｚ０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
+    .replace(/[\s\u3000\u30FB\uFF65\-\'\u2019]/g,"")
+    .toLowerCase();
+}
+
+function nmatch(a,b){
+  if(!a||!b)return false;
+  const na=normStr(a),nb=normStr(b);
+  if(!na||!nb)return false;
+  return na.includes(nb)||nb.includes(na);
+}
+
+function normSashisu(s){
+  return s
+    .replace("逃げ","逃").replace("先行","先").replace("差し","差")
+    .replace("追い込み","追").replace("捲り","捲").replace("まくり","捲")
+    .trim();
+}
+
+// ============================================================
+// 出走馬データ解析（地方版：詳細行形式）
+// 構造:
+//   先頭ブロック: 馬番が1行ずつ縦並び
+//   以降: 「馬名 牡/牝/セN 競馬場名	人気	単勝	複勝	...	騎手名	...	調教師名	脚質	父	...」
+// ============================================================
+const PLACE_RE=/^(.+?)\s+(牡|牝|セ|騸)(\d+)/;
+
+function parseHorses(raw){
+  const lines=raw.split("\n").map(l=>l.trim()).filter(l=>l.length>0);
+
+  // 馬番リスト収集（先頭の連続する純数字行）
+  const numLines=[];
+  for(const l of lines){
+    if(/^\d{1,2}$/.test(l))numLines.push(parseInt(l));
+    else if(numLines.length>0&&!PLACE_RE.test(l))break;
+  }
+
+  // PLACE_REにマッチした行でブロック分割
+  const NOISE=["スポンサーリンク","出走馬","馬番","馬名","出走履歴","人気","複勝","単勝"];
+  const blocks=[];
+  let cur=null;
+  for(const line of lines){
+    if(NOISE.includes(line.trim()))continue;
+    if(PLACE_RE.test(line)){
+      if(cur)blocks.push(cur);
+      cur=[line];
+    } else if(cur){
+      cur.push(line);
+    }
+  }
+  if(cur)blocks.push(cur);
+  if(blocks.length===0)return [];
+
+  const horses=[];
+  blocks.forEach((block,idx)=>{
+    const num=numLines[idx]!==undefined?numLines[idx]:idx+1;
+
+    // 行0: 「馬名 牡3 兵庫\t8」→ 馬名と人気
+    const hm=PLACE_RE.exec(block[0]);
+    if(!hm)return;
+    const name=hm[1].trim();
+
+    // 人気: 行0のタブ以降の数字
+    let ninki=idx+1;
+    const tab0=block[0].split("\t");
+    if(tab0.length>1){
+      const v=parseInt(tab0[tab0.length-1]);
+      if(!isNaN(v)&&v>=1&&v<=18)ninki=v;
+    }
+
+    // 行1: 「20.03.1」のような文字列から単勝オッズだけ取得
+    // 複勝オッズはこのデータに存在しない
+    // 最初に現れる小数（x.x形式）が単勝
+    let tan=0,fuku="-";
+    if(block.length>1){
+      const oddsLine=block[1];
+      const m=oddsLine.match(/^(\d+\.\d)/);
+      if(m)tan=parseFloat(m[1]);
+    }
+
+    // 騎手: 「数字+漢字人名」パターンの行を探す
+    // 例:「28笹田知宏」「23田野豊三」
+    let jockey="",trainer="";
+    for(const line of block){
+      const m=line.match(/^\d{1,2}([一-龥]{1,4}\s?[一-龥]{1,5})$/);
+      if(m){
+        const person=m[1].replace(/\s/g,"");
+        if(!jockey){jockey=person;}
+        else if(!trainer){trainer=person;break;}
+      }
+    }
+
+    // 調教師・父: 「数字+漢字人名\t\t数字+父名\t母名...」形式の行を探す
+    // 行0（馬名行）はスキップして2番目以降のタブ行を対象にする
+    let sire="",damSire="";
+    for(let bi=1;bi<block.length;bi++){
+      const line=block[bi];
+      if(!line.includes("\t"))continue;
+      const parts=line.split("\t").map(s=>s.trim()).filter(s=>s);
+      // 調教師候補: 先頭パーツが「数字+漢字人名」
+      const tm=parts[0]&&parts[0].match(/^\d{1,2}([一-龥]{1,4}\s?[一-龥]{1,5})$/);
+      if(!tm)continue; // 調教師パターンにマッチしない行はスキップ
+      if(!trainer)trainer=tm[1].replace(/\s/g,"");
+      // 父候補: 同行内の「数字+カタカナ/英字」パターン
+      for(const p of parts){
+        const sm=p.match(/^\d{1,2}([ァ-ヶーA-Za-z][ァ-ヶーA-Za-z\s]{1,25})$/);
+        if(sm&&!sire){sire=sm[1].trim();}
+      }
+      break;
+    }
+
+    // 脚質: ブロック内の先/差/逃/追/捲（重複除去）
+    const fullText=block.join(" ");
+    const sashisu=[...new Set([...fullText.matchAll(/[先差逃追捲]/g)].map(m=>m[0]))];
+
+    horses.push({num,ninki,name,tan,fuku,jockey,trainer,sire,damSire,sashisu});
+  });
+
+  // 人気をtan昇順で付与（ninki=0の場合のみ）
+  const hasNinki=horses.some(h=>h.ninki>0);
+  if(!hasNinki){
+    [...horses].sort((a,b)=>{
+      if(a.tan===0&&b.tan===0)return 0;
+      if(a.tan===0)return 1;if(b.tan===0)return -1;
+      return a.tan-b.tan;
+    }).forEach((h,i)=>{h.ninki=i+1;});
+  }
+
+  return horses;
+}
+
+// ============================================================
+// コースデータ解析
+// ============================================================
+const SECTION_DEFS=[
+  {keys:["データ上位"],                                 id:"dataTop",      type:"horse",   label:"データ上位"},
+  {keys:["コースが得意な馬"],                            id:"courseGood",   type:"horse",   label:"コース得意"},
+  {keys:["距離が得意な馬"],                              id:"distGood",     type:"horse",   label:"距離得意"},
+  {keys:["競馬場が得意な馬"],                            id:"placeGood",    type:"horse",   label:"競馬場得意"},
+  {keys:["馬場状態が得意な馬"],                          id:"babaGood",     type:"horse",   label:"馬場状態得意"},
+  {keys:["レース間隔で実績がある馬","今回のレース間隔"],  id:"intervalGood", type:"horse",   label:"間隔実績"},
+  {keys:["調教評価で実績がある馬","今回の調教評価"],      id:"trainerEval",  type:"horse",   label:"調教評価実績"},
+  {keys:["有利な枠順","有利枠順"],                       id:"favWaku",      type:"waku",    label:"有利枠"},
+  {keys:["好調枠順"],                                    id:"goodWaku",     type:"waku",    label:"好調枠"},
+  {keys:["有利な脚質","得意な脚質","コースで有利な脚質"], id:"favSashisu",   type:"sashisu", label:"有利脚質"},
+  {keys:["コースが得意な騎手","得意な騎手"],              id:"favJockey",    type:"text",    label:"騎手"},
+  {keys:["コースが得意な調教師","得意な調教師"],          id:"favTrainer",   type:"text",    label:"調教師"},
+  {keys:["実績がある種牡馬","得意な種牡馬"],              id:"favSire",      type:"text",    label:"父"},
+  {keys:["実績がある母父","得意な母父"],                  id:"favDamSire",   type:"text",    label:"母父"},
+  {keys:["期待できる騎手"],                              id:"goodJockey",   type:"text",    label:"騎手"},
+  {keys:["相性の良い騎手"],                              id:"compatJockey", type:"text",    label:"騎手"},
+];
+
+const IGNORE=["もっと見る","コース分析","リーディング","終了時点","今週のレース傾向","騎乗騎手分析","出走馬分析","出走履歴","スポンサーリンク"];
+
+function parseData(raw,horses){
+  const res={};
+  SECTION_DEFS.forEach(d=>{res[d.id]=[];});
+  const lines=raw.split("\n").map(l=>l.trim()).filter(l=>l.length>0);
+  let sec=null;
+
+  for(const line of lines){
+    if(IGNORE.some(w=>line.includes(w))){sec=null;continue;}
+    if(line==="推奨なし"||line==="--")continue;
+
+    // セクション判定（最長一致）
+    let bestId=null,bestLen=0;
+    for(const d of SECTION_DEFS){
+      for(const k of d.keys){
+        if(line.includes(k)&&k.length>bestLen){bestId=d.id;bestLen=k.length;}
+      }
+    }
+    if(bestId){sec=bestId;continue;}
+    if(!sec)continue;
+
+    const def=SECTION_DEFS.find(d=>d.id===sec);
+    if(!def)continue;
+
+    if(def.type==="waku"){
+      const m=line.match(/^(\d)枠/);
+      if(m)res[sec].push(parseInt(m[1]));
+    } else if(def.type==="sashisu"){
+      const ns=normSashisu(line);
+      if(ns.length>0&&ns.length<=3)res[sec].push(ns);
+    } else if(def.type==="text"){
+      if(line.length>0&&!/^\d+$/.test(line))res[sec].push(line.trim());
+    } else {
+      const m=line.match(/^(\d{1,2})/);
+      if(m){const n=parseInt(m[1]);if(horses.some(h=>h.num===n))res[sec].push(n);}
+    }
+  }
+  return res;
+}
+
+// ============================================================
+// 加点処理
+// ============================================================
+function calcScores(horses,data){
+  const scores={};
+  horses.forEach(h=>scores[h.num]={total:0,tags:[]});
+  const add=(num,tag)=>{if(scores[num]){scores[num].total++;scores[num].tags.push(tag);}};
+
+  // 馬番系
+  SECTION_DEFS.filter(d=>d.type==="horse").forEach(d=>{
+    (data[d.id]||[]).forEach(num=>add(num,d.label));
+  });
+
+  // 枠系
+  (data.favWaku||[]).forEach(w=>{horses.forEach(h=>{if(h.waku===w)add(h.num,`有利枠${w}枠`);});});
+  (data.goodWaku||[]).forEach(w=>{horses.forEach(h=>{if(h.waku===w)add(h.num,`好調枠${w}枠`);});});
+
+  // 脚質系（コースデータの有利脚質と各馬の脚質を照合）
+  const favS=(data.favSashisu||[]).map(normSashisu).filter(s=>s);
+  if(favS.length>0){
+    horses.forEach(h=>{
+      if(!h.sashisu||h.sashisu.length===0)return;
+      const matched=h.sashisu.filter(s=>favS.includes(normSashisu(s)));
+      if(matched.length>0)add(h.num,`有利脚質(${[...new Set(matched)].join("/")})`);
+    });
+  }
+
+  // 騎手系（favJockey・goodJockey・compatJockeyを統合・重複除去）
+  const allJockeys=[...new Set([
+    ...(data.favJockey||[]),
+    ...(data.goodJockey||[]),
+    ...(data.compatJockey||[]),
+  ])];
+  allJockeys.forEach(jname=>{
+    horses.forEach(h=>{if(nmatch(h.jockey,jname))add(h.num,`騎手(${jname.slice(0,6)})`);});
+  });
+
+  // 調教師系
+  (data.favTrainer||[]).forEach(tname=>{
+    horses.forEach(h=>{if(nmatch(h.trainer,tname))add(h.num,`調教師(${tname.slice(0,6)})`);});
+  });
+
+  // 父系
+  (data.favSire||[]).forEach(sname=>{
+    horses.forEach(h=>{if(nmatch(h.sire,sname))add(h.num,`父(${sname.slice(0,7)})`);});
+  });
+
+  // 母父系
+  (data.favDamSire||[]).forEach(dsname=>{
+    horses.forEach(h=>{if(nmatch(h.damSire,dsname))add(h.num,`母父(${dsname.slice(0,7)})`);});
+  });
+
+  return scores;
+}
+
+// ============================================================
+// メイン
+// ============================================================
+const MARKS=[
+  {m:"◎",cls:"c-hon",col:"var(--hon)"},
+  {m:"○",cls:"c-tai",col:"var(--tai)"},
+  {m:"▲",cls:"c-tan",col:"var(--tan)"},
+  {m:"▲",cls:"c-tan",col:"var(--tan)"},
+  {m:"△",cls:"c-del",col:"var(--del)"},
+  {m:"△",cls:"c-del",col:"var(--del)"},
+  {m:"△",cls:"c-del",col:"var(--del)"},
+  {m:"△",cls:"c-del",col:"var(--del)"},
+];
+
+function analyze(){
+  const oddsRaw=document.getElementById("oddsText").value;
+  const dataRaw=document.getElementById("dataText").value;
+  const resEl=document.getElementById("result");
+  resEl.innerHTML="";resEl.classList.remove("show");
+
+  if(!oddsRaw.trim()){
+    resEl.innerHTML="<div class=\"err\">① 出走馬データが入力されていません。</div>";
+    resEl.classList.add("show");return;
+  }
+
+  const horses=parseHorses(oddsRaw);
+  if(horses.length===0){
+    resEl.innerHTML="<div class=\"err\">出走馬データを読み取れませんでした。そのままコピペしてください。</div>";
+    resEl.classList.add("show");return;
+  }
+
+  const n=horses.length;
+  const wakuMap=buildWakuMap(n);
+  horses.forEach(h=>{h.waku=wakuMap[h.num]||1;});
+
+  const data=parseData(dataRaw,horses);
+  const scores=calcScores(horses,data);
+
+  const sorted=[...horses].sort((a,b)=>scores[b.num].total-scores[a.num].total);
+  const maxScore=Math.max(...sorted.map(h=>scores[h.num].total),1);
+
+  // タグが全て枠系（有利枠・好調枠）かどうか判定
+  const isWakuOnly=tags=>tags.length>0&&tags.every(t=>/^(有利枠|好調枠)/.test(t));
+
+  const predList=sorted.filter(h=>{
+    const s=scores[h.num];
+    if(s.total<2)return false;
+    // 合計2点かつ全タグが枠系のみ → 除外
+    if(s.total===2&&isWakuOnly(s.tags))return false;
+    return true;
+  });
+
+  // 予想印カード
+  const predHTML=predList.length===0
+    ?"<div style=\"color:var(--sub);padding:10px\">2点以上の馬がいません。データを確認してください。</div>"
+    :predList.map((h,i)=>{
+      const mk=MARKS[Math.min(i,MARKS.length-1)];
+      const s=scores[h.num];
+      return `<div class="pred-card ${mk.cls}" style="animation-delay:${i*.07}s">
+        <div class="pm" style="color:${mk.col}">${mk.m}</div>
+        <div class="wc w${h.waku}">${h.num}</div>
+        <div class="pi">
+          <div class="pn">${h.name}</div>
+          <div class="pt">${s.tags.join(" / ")}</div>
+        </div>
+        <div class="ps">${s.total}<small>点</small></div>
+      </div>`;
+    }).join("");
+
+  // 集計テーブル
+  const scoreTbl=sorted.map(h=>{
+    const s=scores[h.num];
+    const pct=s.total/maxScore*100;
+    const col=s.total>=4?"var(--acc)":s.total>=2?"var(--blue)":"var(--del)";
+    const tgs=s.tags.length
+      ?s.tags.map(t=>`<span class="tag">${t}</span>`).join("")
+      :"<span style=\"color:var(--del);font-size:10px\">加点なし</span>";
+    const sub=[];
+    if(h.jockey)sub.push(h.jockey);
+    if(h.trainer)sub.push(`調:${h.trainer}`);
+    if(h.sire)sub.push(`父:${h.sire}`);
+    if(h.damSire)sub.push(`母父:${h.damSire}`);
+    if(h.sashisu&&h.sashisu.length)sub.push(`脚質:${h.sashisu.join("/")}`);
+    return `<tr>
+      <td class="tc"><div class="wc w${h.waku}" style="margin:auto">${h.num}</div></td>
+      <td class="tl">
+        <div style="font-weight:700">${h.name}</div>
+        ${sub.length?`<div style="font-size:10px;color:var(--sub);margin-top:2px">${sub.join(" / ")}</div>`:""}
+      </td>
+      <td style="font-family:'Bebas Neue',sans-serif;font-size:20px;text-align:center;color:${col}">${s.total}</td>
+      <td><div class="bar-w"><div class="bar-f" style="width:${pct}%"></div></div>
+      <div class="tags">${tgs}</div></td>
+    </tr>`;
+  }).join("");
+
+  // オッズテーブル
+  const oddsTbl=[...horses].sort((a,b)=>a.ninki-b.ninki).map(h=>`<tr>
+    <td class="tc" style="color:var(--sub)">${h.ninki||"-"}</td>
+    <td class="tc"><div class="wc w${h.waku}" style="margin:auto">${h.waku}</div></td>
+    <td class="tc" style="font-family:'Bebas Neue',sans-serif;font-size:17px">${h.num}</td>
+    <td class="tl" style="font-weight:700">${h.name}</td>
+    <td class="tc"><span class="tan-v">${h.tan||"-"}</span></td>
+    <td class="tc"><span class="fuku-v">${h.fuku||"-"}</span></td>
+  </tr>`).join("");
+
+  // 解析ログ
+  const log=[`✅ ${n}頭立て読み取り完了`];
+  log.push(`枠マップ: ${Object.entries(wakuMap).map(([k,v])=>`${k}→${v}枠`).join(" ")}`);
+  SECTION_DEFS.filter(d=>d.type==="horse").forEach(d=>{
+    if(data[d.id]?.length)log.push(`${d.label}: ${data[d.id].join("・")}番`);
+  });
+  if(data.favSashisu?.length)log.push(`有利脚質: ${data.favSashisu.join("・")}`);
+  if(data.favWaku?.length)log.push(`有利枠: ${data.favWaku.join("・")}枠`);
+  if(data.goodWaku?.length)log.push(`好調枠: ${data.goodWaku.join("・")}枠`);
+  if(data.favJockey?.length)log.push(`得意騎手: ${data.favJockey.join("・")}`);
+  if(data.goodJockey?.length)log.push(`期待騎手: ${data.goodJockey.join("・")}`);
+  if(data.compatJockey?.length)log.push(`相性騎手: ${data.compatJockey.join("・")}`);
+  if(data.favTrainer?.length)log.push(`得意調教師: ${data.favTrainer.join("・")}`);
+  if(data.favSire?.length)log.push(`得意父: ${data.favSire.join("・")}`);
+  if(data.favDamSire?.length)log.push(`得意母父: ${data.favDamSire.join("・")}`);
+  log.push("--- 馬別抽出結果 ---");
+  horses.forEach(h=>{
+    const p=[];
+    if(h.jockey)p.push(`騎手:${h.jockey}`);
+    if(h.trainer)p.push(`調教師:${h.trainer}`);
+    if(h.sire)p.push(`父:${h.sire}`);
+    if(h.damSire)p.push(`母父:${h.damSire}`);
+    if(h.sashisu&&h.sashisu.length)p.push(`脚質:${h.sashisu.join("/")}`);
+    log.push(`${h.num}番 ${h.name}${p.length?" / "+p.join(" / "):""}`);
+  });
+
+  // ============================================================
+  // 穴馬候補計算
+  // 乖離スコア = 加点数 × log(人気) / 最大加点
+  // 条件: 加点1点以上 かつ 人気5番以下 かつ 予想印に入っていない馬
+  // 最も乖離スコアが高い1頭だけ表示
+  // ============================================================
+  const predNums = new Set(predList.map(h=>h.num));
+  const anaCands = horses
+    .filter(h => {
+      const s = scores[h.num];
+      const hasNinki = h.ninki >= 5; // 5番人気以下
+      const hasScore = s.total >= 3; // 3点以上
+      const notPred  = !predNums.has(h.num); // 予想印に入っていない
+      // 枠系タグ以外の加点が1つ以上あること
+      const hasNonWaku = s.tags.some(t=>!/^(有利枠|好調枠)/.test(t));
+      return hasNinki && hasScore && notPred && hasNonWaku;
+    })
+    .map(h => {
+      const s = scores[h.num];
+      // 乖離スコア: 加点 × 人気の対数（人気が低いほど高い）
+      const gap = s.total * Math.log(h.ninki + 1);
+      return { ...h, gap, tags: s.tags };
+    })
+    .sort((a,b) => b.gap - a.gap);
+
+  let anaHTML = "";
+  if(anaCands.length > 0) {
+    const a = anaCands[0];
+    const s = scores[a.num];
+    anaHTML = `
+      <div class="ana-card">
+        <div class="ana-mark">☆</div>
+        <div class="wc w${a.waku}" style="flex-shrink:0">${a.num}</div>
+        <div style="flex:1;min-width:0">
+          <div class="ana-label">穴馬候補</div>
+          <div class="ana-name">${a.name}</div>
+          <div class="ana-reason">
+            ${a.ninki}番人気（単勝${a.tan}倍）／加点内訳: ${a.tags.join(" / ")}
+          </div>
+        </div>
+        <div class="ana-score">
+          <div class="gap">${a.gap.toFixed(1)}</div>
+          <small>乖離スコア</small>
+        </div>
+      </div>`;
+  } else {
+    anaHTML = `<div style="color:var(--sub);font-size:12px;padding:8px">該当馬なし（人気5番以下かつ加点1点以上の馬がいません）</div>`;
+  }
+
+  // ============================================================
+  // データ整合性チェック
+  // コースデータの馬番が出走馬に存在するか確認
+  // 存在しない馬番が過半数以上 → 別レースのデータと判定して警告
+  // ============================================================
+  const horseNums=new Set(horses.map(h=>h.num));
+  const allDataNums=[
+    ...(data.dataTop||[]),
+    ...(data.courseGood||[]),
+    ...(data.distGood||[]),
+    ...(data.placeGood||[]),
+    ...(data.babaGood||[]),
+    ...(data.intervalGood||[]),
+    ...(data.trainerEval||[]),
+  ];
+  const uniqDataNums=[...new Set(allDataNums)];
+  const unmatchedNums=uniqDataNums.filter(n=>!horseNums.has(n));
+
+  let warnHTML="";
+  if(uniqDataNums.length>0){
+    const unmatchRate=unmatchedNums.length/uniqDataNums.length;
+    if(unmatchRate>=0.5){
+      warnHTML=`
+        <div style="background:#2a1010;border:2px solid #c94f4f;border-radius:8px;padding:16px 18px;margin-bottom:14px;animation:fu .3s ease both;">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:#e08080;margin-bottom:8px;">⚠️ データの不一致を検出</div>
+          <div style="font-size:12px;color:#e08080;line-height:1.8;">
+            コースデータに含まれる馬番（${uniqDataNums.join("・")}番）のうち、<br>
+            出走馬に存在しない馬番が <strong>${unmatchedNums.join("・")}番</strong> です。<br>
+            <strong>出走馬データとコースデータが別レースのものになっている可能性があります。</strong><br>
+            貼り付けたデータを確認してください。
+          </div>
+        </div>`;
+    }
+  }
+
+  // ============================================================
+  // 警戒馬: 印なし かつ 単勝10倍以下
+  // ============================================================
+  const keikaiBas = horses.filter(h => {
+    const notPred = !predNums.has(h.num);
+    const lowOdds = h.tan > 0 && h.tan <= 10;
+    return notPred && lowOdds;
+  }).sort((a,b) => a.tan - b.tan);
+
+  let keikaiHTML = "";
+  if(keikaiBas.length > 0){
+    keikaiHTML = keikaiBas.map(h => {
+      const s = scores[h.num];
+      return `<div style="background:var(--s2);border:1px solid #4a3a20;border-radius:7px;padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#e8a030;min-width:28px;text-align:center;">!</div>
+        <div class="wc w${h.waku}" style="flex-shrink:0">${h.num}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:13px">${h.name}</div>
+          <div style="font-size:10px;color:var(--sub);margin-top:2px">${h.ninki}番人気 / 単勝${h.tan}倍${s.total>0?' / 加点:'+s.tags.join(' / '):' / 加点なし'}</div>
+        </div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#e8a030;text-align:right">${h.tan}<small style="font-size:10px;color:var(--sub);font-family:'Noto Sans JP',sans-serif;display:block">倍</small></div>
+      </div>`;
+    }).join("");
+  } else {
+    keikaiHTML = `<div style="color:var(--sub);font-size:12px;padding:8px">該当馬なし</div>`;
+  }
+
+  resEl.innerHTML=warnHTML+`
+    <div class="sec" style="animation-delay:.05s">
+      <div class="sec-t">予想印（2点以上）</div>
+      <div class="pred-grid">${predHTML}</div>
+    </div>
+    <div class="sec" style="animation-delay:.08s">
+      <div class="sec-t">穴馬候補</div>
+      ${anaHTML}
+    </div>
+    <div class="sec" style="animation-delay:.11s">
+      <div class="sec-t">⚠ 警戒馬（印なし・10倍以下）</div>
+      ${keikaiHTML}
+    </div>
+    <div class="sec" style="animation-delay:.15s">
+      <div class="sec-t">加点集計 全馬</div>
+      <table><thead><tr><th class="tc">馬番</th><th class="tl">馬名 / 騎手 / 調教師 / 父 / 脚質</th><th class="tc">点数</th><th class="tl">加点内訳</th></tr></thead><tbody>${scoreTbl}</tbody></table>
+    </div>
+    <div class="sec" style="animation-delay:.25s">
+      <div class="sec-t">出走馬一覧</div>
+      <div style="overflow-x:auto"><table><thead><tr><th class="tc">人気</th><th class="tc">枠</th><th class="tc">馬番</th><th class="tl">馬名</th><th class="tc">単勝</th><th class="tc">複勝</th></tr></thead><tbody>${oddsTbl}</tbody></table></div>
+    </div>
+    <div class="sec" style="animation-delay:.35s">
+      <div class="sec-t">解析ログ</div>
+      <div class="parse-log">${log.join("<br>")}</div>
+    </div>`;
+  resEl.classList.add("show");
+  resEl.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function clearAll(){
+  document.getElementById("oddsText").value="";
+  document.getElementById("dataText").value="";
+  document.getElementById("result").innerHTML="";
+  document.getElementById("result").classList.remove("show");
+}
+</script>
+</body>
+</html>
